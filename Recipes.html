@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recipes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.6/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #f7f3ec; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+// qty: number to scale. unit: appended after the number. fixed: never scales (e.g. "to taste").
+const recipes = [
+  {
+    id: "rbe-choc-bars",
+    meal: "Snack",
+    name: "RBE Chocolate Protein Bars",
+    tagline: "No-bake · 41 g per bar",
+    macros: { kcal: 177, protein: 14.1, carbs: 15.5, fat: 8.2 },
+    baseServings: 8,
+    servingNoun: "bars",
+    yieldNote: "Macros are per bar (41.4 g) — matched to your original logged values.",
+    time: "10 min + chill",
+    ingredients: [
+      { qty: 100, unit: "g", item: "rolled oats" },
+      { qty: 90, unit: "g", item: "chocolate whey protein powder" },
+      { qty: 100, unit: "g", item: "peanut butter" },
+      { qty: 20, unit: "g", item: "unsweetened cocoa powder" },
+      { qty: 15, unit: "g", item: "honey" },
+      { qty: 44, unit: "ml", item: "water or milk, to bind" },
+    ],
+    steps: [
+      "Pulse the oats in a blender or food processor until coarse and flour-like. A few seconds is enough — don't over-process.",
+      "In a large bowl, whisk the oat flour, protein powder and cocoa powder until evenly combined with no clumps.",
+      "Add the peanut butter and honey to the dry mix. Stir well — it will look crumbly at first.",
+      "Add the liquid one tablespoon at a time, kneading by hand until the dough holds together when pressed. Add a touch more if it's too dry.",
+      "Press the dough firmly and evenly into a lined small square tray, using the back of a spoon.",
+      "Refrigerate until firm enough to slice cleanly.",
+      "Cut into equal bars. Store airtight in the fridge up to a week, or freeze for longer.",
+    ],
+    notes:
+      "Swap peanut butter for almond butter for a different fat profile, or use vanilla or cookies & cream protein for variety.",
+  },
+  {
+    id: "overnight-oats",
+    meal: "Breakfast",
+    name: "Overnight Oats",
+    tagline: "No-cook · prep the night before",
+    baseServings: 1,
+    servingNoun: "jars",
+    time: "5 min + overnight",
+    variantLabel: "Base",
+    variants: [
+      {
+        id: "cottage",
+        name: "Cottage cheese",
+        macros: { kcal: 412, protein: 34, carbs: 46, fat: 10 },
+        yieldNote: "Macros are per jar. Thicker and milder, closer to a cheesecake base.",
+        ingredients: [
+          { qty: 50, unit: "g", item: "rolled oats" },
+          { qty: 120, unit: "g", item: "cottage cheese" },
+          { qty: 120, unit: "ml", item: "milk of choice" },
+          { qty: 10, unit: "g", item: "chia seeds" },
+          { qty: 10, unit: "g", item: "honey or maple syrup" },
+          { qty: 80, unit: "g", item: "berries or sliced banana, to top" },
+          { fixed: "1 pinch", item: "salt" },
+        ],
+        steps: [
+          "Whisk the cottage cheese and milk together in a jar until mostly smooth. A few curds left is fine — blend it first if you want it silky.",
+          "Stir in the oats, chia seeds, honey and salt until everything is wet through.",
+          "Seal and refrigerate overnight, or at least 4 hours.",
+          "Top with fruit in the morning. Loosen with a splash of milk if it's thicker than you like.",
+        ],
+        notes:
+          "Blending the cottage cheese first kills the curd texture entirely. Add cocoa powder and peanut butter for a chocolate version.",
+      },
+      {
+        id: "greek",
+        name: "Greek yoghurt",
+        macros: { kcal: 405, protein: 28, carbs: 48, fat: 11 },
+        yieldNote:
+          "Macros are per jar. About 6 g less protein than the cottage cheese version — add a half scoop of protein powder to close the gap.",
+        ingredients: [
+          { qty: 50, unit: "g", item: "rolled oats" },
+          { qty: 150, unit: "g", item: "greek yoghurt" },
+          { qty: 100, unit: "ml", item: "milk of choice" },
+          { qty: 10, unit: "g", item: "chia seeds" },
+          { qty: 10, unit: "g", item: "honey or maple syrup" },
+          { qty: 80, unit: "g", item: "berries or sliced banana, to top" },
+          { fixed: "1 pinch", item: "salt" },
+        ],
+        steps: [
+          "Stir the yoghurt and milk together in a jar until loose and pourable. Yoghurt needs no blending — it's already smooth.",
+          "Stir in the oats, chia seeds, honey and salt until everything is wet through.",
+          "Seal and refrigerate overnight, or at least 4 hours.",
+          "Top with fruit in the morning. This version sets firmer than the cottage cheese one, so expect to loosen it with a splash of milk.",
+        ],
+        notes:
+          "Use full-fat if you want it creamy, 0% to save fat. Greek yoghurt is tangier, so it takes well to mango or papaya.",
+      },
+    ],
+  },
+  {
+    id: "savoury-cottage-toast",
+    meal: "Breakfast",
+    name: "Savoury Cottage Cheese Toast",
+    tagline: "High protein, low effort",
+    macros: { kcal: 318, protein: 24, carbs: 30, fat: 11 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, on two slices of wholemeal.",
+    time: "5 min",
+    ingredients: [
+      { qty: 2, unit: "slices", item: "wholemeal bread" },
+      { qty: 120, unit: "g", item: "cottage cheese" },
+      { qty: 1, unit: "", item: "egg" },
+      { qty: 0.5, unit: "", item: "avocado, or 1 sliced tomato" },
+      { qty: 1, unit: "tsp", item: "chilli flakes or sambal" },
+      { fixed: "to taste", item: "black pepper and salt" },
+    ],
+    steps: [
+      "Toast the bread until firm enough to hold a topping.",
+      "Fry or soft-boil the egg while the bread toasts.",
+      "Spread the cottage cheese thickly over the toast and season with salt and pepper.",
+      "Top with avocado or tomato, then the egg. Finish with chilli flakes or a spoon of sambal.",
+    ],
+    notes:
+      "Sambal and cottage cheese work better than they sound. Skip the avocado to cut about 80 kcal and 8 g fat.",
+  },
+  {
+    id: "cottage-protein-pancakes",
+    meal: "Breakfast",
+    name: "Cottage Cheese Protein Pancakes",
+    tagline: "Blended batter · no flour",
+    macros: { kcal: 296, protein: 28, carbs: 28, fat: 8 },
+    baseServings: 2,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving (3 small pancakes).",
+    time: "15 min",
+    ingredients: [
+      { qty: 150, unit: "g", item: "cottage cheese" },
+      { qty: 80, unit: "g", item: "rolled oats" },
+      { qty: 2, unit: "", item: "eggs" },
+      { qty: 1, unit: "tsp", item: "baking powder" },
+      { qty: 1, unit: "tsp", item: "vanilla extract" },
+      { qty: 1, unit: "tsp", item: "oil, for the pan" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Blend the cottage cheese, oats, eggs, baking powder, vanilla and salt until smooth. Let the batter rest 5 minutes so the oats hydrate and it thickens.",
+      "Heat a non-stick pan over medium-low with a little oil. Too hot and the outside sets before the middle cooks.",
+      "Pour small rounds of batter. Cook until bubbles form on the surface and the edges look dry, about 2–3 minutes.",
+      "Flip and cook another 1–2 minutes until springy in the centre.",
+      "Serve with berries and a spoon of yoghurt, or honey if you have carbs to spare.",
+    ],
+    notes:
+      "Batter keeps 2 days in the fridge — stir before using. These freeze well; reheat straight from frozen in a toaster.",
+  },
+  {
+    id: "protein-yoghurt-bowl",
+    meal: "Breakfast",
+    name: "Weekday Protein Yoghurt Bowl",
+    tagline: "Zero cooking · fastest option here",
+    macros: { kcal: 340, protein: 30, carbs: 34, fat: 9 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl. The fastest thing here on a gym morning.",
+    time: "3 min",
+    ingredients: [
+      { qty: 150, unit: "g", item: "greek yoghurt" },
+      { qty: 60, unit: "g", item: "cottage cheese, or more yoghurt" },
+      { qty: 30, unit: "g", item: "granola or toasted oats" },
+      { qty: 80, unit: "g", item: "papaya, mango or berries" },
+      { qty: 10, unit: "g", item: "honey" },
+      { qty: 5, unit: "g", item: "chia or pumpkin seeds" },
+    ],
+    steps: [
+      "Stir the yoghurt and cottage cheese together in a bowl until combined.",
+      "Drizzle over the honey and fold once — leave streaks rather than mixing it fully.",
+      "Top with fruit, granola and seeds. Add the granola last so it stays crunchy.",
+    ],
+    notes:
+      "Build it in a jar the night before but keep the granola in a separate bag. Local papaya works especially well with the honey.",
+  },
+  {
+    id: "protein-french-toast",
+    meal: "Breakfast",
+    name: "Protein French Toast",
+    temp: "warm",
+    tagline: "Eggs and bread · pan-fried",
+    macros: { kcal: 352, protein: 27, carbs: 34, fat: 12 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, two slices.",
+    time: "10 min",
+    ingredients: [
+      { qty: 2, unit: "slices", item: "wholemeal or sourdough bread" },
+      { qty: 2, unit: "", item: "eggs" },
+      { qty: 60, unit: "ml", item: "milk" },
+      { qty: 15, unit: "g", item: "vanilla protein powder" },
+      { qty: 0.5, unit: "tsp", item: "cinnamon" },
+      { qty: 1, unit: "tsp", item: "oil or butter, for the pan" },
+      { qty: 80, unit: "g", item: "berries or banana, to top" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Whisk the eggs, milk, protein powder, cinnamon and salt in a shallow bowl until no powder streaks remain — whisk it in properly or it clumps on the bread.",
+      "Soak each slice about 20 seconds a side. Protein custard is thicker than plain egg, so don't leave it too long or the bread goes heavy.",
+      "Heat a non-stick pan over medium-low with the oil. Protein powder browns faster than egg alone — keep the heat down.",
+      "Fry 2–3 minutes a side until set and golden.",
+      "Top with fruit. Add a spoon of yoghurt if you have room in your macros.",
+    ],
+    notes:
+      "Day-old bread soaks better than fresh. Skip the powder and use 3 eggs instead for similar protein without any chalkiness.",
+  },
+  {
+    id: "soft-boiled-egg-toast",
+    meal: "Breakfast",
+    name: "Soft-Boiled Eggs & Toast",
+    temp: "warm",
+    tagline: "Kopitiam style · minimal effort",
+    macros: { kcal: 330, protein: 20, carbs: 28, fat: 15 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, two eggs on two slices.",
+    time: "8 min",
+    ingredients: [
+      { qty: 2, unit: "", item: "eggs" },
+      { qty: 2, unit: "slices", item: "wholemeal bread" },
+      { qty: 1, unit: "tsp", item: "butter" },
+      { qty: 1, unit: "tsp", item: "kaya, optional" },
+      { fixed: "to taste", item: "white pepper and dark soy sauce" },
+    ],
+    steps: [
+      "Bring a small pot of water to a rolling boil, then take it off the heat.",
+      "Lower the eggs in gently and cover. Leave 6 minutes for properly runny, 7 for a firmer set.",
+      "Toast and butter the bread while the eggs sit.",
+      "Crack the eggs into a bowl, hit them with white pepper and a dash of dark soy. Add kaya to the toast if you want it.",
+    ],
+    notes:
+      "The off-heat method is more forgiving than boiling. Add a third egg for about 6 g more protein.",
+  },
+  {
+    id: "peanut-banana-smoothie",
+    meal: "Breakfast",
+    name: "Peanut Banana Smoothie",
+    tagline: "Blend and go · drinkable",
+    macros: { kcal: 398, protein: 32, carbs: 42, fat: 12 },
+    baseServings: 1,
+    servingNoun: "glasses",
+    yieldNote: "Macros are per glass. Good when you can't face chewing.",
+    time: "3 min",
+    ingredients: [
+      { qty: 1, unit: "", item: "banana, frozen in chunks" },
+      { qty: 30, unit: "g", item: "chocolate or vanilla protein powder" },
+      { qty: 15, unit: "g", item: "peanut butter" },
+      { qty: 250, unit: "ml", item: "milk of choice" },
+      { qty: 20, unit: "g", item: "rolled oats" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Freeze the banana chunks ahead — this is what makes it thick instead of watery. A ripe banana frozen the night before is ideal.",
+      "Blend everything until completely smooth, about 45 seconds. The oats need the extra time.",
+      "Thin with more milk if it's too thick to drink.",
+    ],
+    notes:
+      "The oats add body and slow the carbs down. Skip them to drop about 75 kcal, or add a handful of spinach — you won't taste it under the cocoa.",
+  },
+  {
+    id: "savoury-oats-egg",
+    meal: "Breakfast",
+    name: "Savoury Oats with Egg",
+    temp: "warm",
+    tagline: "Like congee · one pot",
+    macros: { kcal: 375, protein: 24, carbs: 40, fat: 14 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl. Sweet breakfasts get old — this is the antidote.",
+    time: "10 min",
+    ingredients: [
+      { qty: 50, unit: "g", item: "rolled oats" },
+      { qty: 250, unit: "ml", item: "chicken or vegetable stock" },
+      { qty: 1, unit: "", item: "egg" },
+      { qty: 30, unit: "g", item: "spring onion and coriander, chopped" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { qty: 1, unit: "tsp", item: "sambal or chilli oil" },
+      { fixed: "to taste", item: "white pepper and soy sauce" },
+    ],
+    steps: [
+      "Simmer the oats in the stock over medium heat, stirring now and then, until thick and creamy — about 5 minutes. Use stock, not water; water tastes like wallpaper paste.",
+      "Crack the egg straight into the pot and stir it through for a silky finish, or fry it separately and lay it on top.",
+      "Season with white pepper and soy.",
+      "Top with spring onion, coriander, sesame oil and sambal.",
+    ],
+    notes:
+      "Treat it as congee, not porridge. Leftover shredded chicken pushes it past 35 g protein.",
+  },
+  {
+    id: "protein-waffles",
+    meal: "Breakfast",
+    name: "Protein Waffles",
+    tagline: "Crisp outside · needs a waffle iron",
+    baseServings: 2,
+    servingNoun: "servings",
+    time: "15 min",
+    variantLabel: "Batter base",
+    variants: [
+      {
+        id: "oat-egg",
+        name: "Oat & egg",
+        macros: { kcal: 322, protein: 29, carbs: 30, fat: 9 },
+        yieldNote:
+          "Macros are per serving (2 small waffles). Blended batter, no flour — the sturdiest of the three.",
+        ingredients: [
+          { qty: 80, unit: "g", item: "rolled oats" },
+          { qty: 2, unit: "", item: "eggs" },
+          { qty: 30, unit: "g", item: "vanilla protein powder" },
+          { qty: 120, unit: "ml", item: "milk" },
+          { qty: 1, unit: "tsp", item: "baking powder" },
+          { qty: 1, unit: "tsp", item: "oil, for the iron" },
+          { fixed: "1 pinch", item: "salt" },
+        ],
+        steps: [
+          "Blend the oats, eggs, protein powder, milk, baking powder and salt until smooth. Rest the batter 5 minutes so the oats hydrate and it thickens.",
+          "Heat the waffle iron fully and brush with oil. A cold iron is why waffles stick — let it get properly hot first.",
+          "Pour enough batter to just cover the plate, close, and cook until no steam escapes and it's golden, about 4–5 minutes. Protein batter needs longer than boxed mix and won't beep-ready as fast.",
+          "Lift gently with a fork — protein waffles are softer straight off the iron and firm up as they cool.",
+        ],
+        notes:
+          "Don't open the iron early or it tears in half. These freeze well; reheat in a toaster to bring the crisp back.",
+      },
+      {
+        id: "banana-flourless",
+        name: "Banana flourless",
+        macros: { kcal: 298, protein: 26, carbs: 32, fat: 7 },
+        yieldNote:
+          "Macros are per serving. No oats or flour — banana and egg hold it together. Softest texture.",
+        ingredients: [
+          { qty: 1, unit: "", item: "ripe banana" },
+          { qty: 2, unit: "", item: "eggs" },
+          { qty: 40, unit: "g", item: "vanilla or chocolate protein powder" },
+          { qty: 0.5, unit: "tsp", item: "baking powder" },
+          { qty: 0.5, unit: "tsp", item: "cinnamon" },
+          { qty: 1, unit: "tsp", item: "oil, for the iron" },
+          { fixed: "1 pinch", item: "salt" },
+        ],
+        steps: [
+          "Mash the banana thoroughly, then whisk in the eggs, protein powder, baking powder, cinnamon and salt until smooth.",
+          "Heat and oil the waffle iron fully.",
+          "Pour in the batter, close, and cook 4–5 minutes until set and browned. This batter is wetter, so give it the full time.",
+          "Let it sit 30 seconds before lifting — flourless waffles are delicate hot and firm as they cool.",
+        ],
+        notes:
+          "The riper the banana, the better it binds and the sweeter it is. Lower protein than the oat version, so pair with eggs on the side if you're chasing a target.",
+      },
+      {
+        id: "high-protein-pantry",
+        name: "No powder",
+        macros: { kcal: 340, protein: 22, carbs: 34, fat: 13 },
+        yieldNote:
+          "Macros are per serving. For when you're out of protein powder — eggs and peanut butter do the work.",
+        ingredients: [
+          { qty: 90, unit: "g", item: "rolled oats" },
+          { qty: 3, unit: "", item: "eggs" },
+          { qty: 20, unit: "g", item: "peanut butter" },
+          { qty: 100, unit: "ml", item: "milk" },
+          { qty: 1, unit: "tsp", item: "baking powder" },
+          { qty: 1, unit: "tsp", item: "vanilla extract" },
+          { qty: 1, unit: "tsp", item: "oil, for the iron" },
+          { fixed: "1 pinch", item: "salt" },
+        ],
+        steps: [
+          "Blend everything except the oil until smooth, then rest 5 minutes.",
+          "Heat and oil the waffle iron fully.",
+          "Pour to just cover the plate and cook 4–5 minutes until golden and steam stops.",
+          "Lift gently and let firm up before topping.",
+        ],
+        notes:
+          "No chalk risk since there's no powder. Swap peanut butter for almond butter, or drop it to cut about 6 g fat.",
+      },
+    ],
+  },
+  {
+    id: "cookies-cream-oats",
+    meal: "Breakfast",
+    name: "Cookies & Cream Overnight Oats",
+    tagline: "No-cook · prep the night before",
+    macros: { kcal: 315, protein: 25, carbs: 42, fat: 7 },
+    baseServings: 1,
+    servingNoun: "jars",
+    yieldNote: "Macros are per jar, roughly — the reel lists 25 g protein. Depends on your protein powder and yoghurt.",
+    time: "5 min + 1 hr / overnight",
+    credit: {
+      creator: "@balancewithnu",
+      url: "https://www.instagram.com/reel/DU50u0ciC2N/?igsh=MTZpYzF5aHE1MjZlag==",
+    },
+    ingredients: [
+      { qty: 40, unit: "g", item: "quick oats (1/2 cup)" },
+      { qty: 80, unit: "ml", item: "almond milk, or any milk (1/3 cup)" },
+      { qty: 0.5, unit: "tbsp", item: "chia seeds" },
+      { qty: 20, unit: "g", item: "cookies & cream protein powder (1 scoop)" },
+      { qty: 3, unit: "spoons", item: "vanilla yoghurt, to top" },
+      { qty: 1, unit: "", item: "Oreo, crushed, to top" },
+    ],
+    steps: [
+      "Mix the oats, milk, chia seeds and protein powder together in a jar.",
+      "Top with the vanilla yoghurt and crushed Oreo.",
+      "Leave in the fridge at least 1 hour, or overnight.",
+      "Grab and go in the morning.",
+    ],
+    notes:
+      "This is where your vanilla yoghurt comes in. The creator used cookies & cream protein from The Organic Protein Co — any chocolate or cookies & cream powder works. Macros will shift with your specific powder and yoghurt.",
+  },
+  {
+    id: "tiramisu-oats",
+    meal: "Breakfast",
+    name: "Tiramisu Overnight Oats",
+    tagline: "Espresso-based · protein yoghurt topping",
+    macros: { kcal: 510, protein: 35, carbs: 47, fat: 14 },
+    baseServings: 2,
+    servingNoun: "servings",
+    yieldNote: "Per serving (half the batch). Whole batch is ~1016 kcal / 70 g protein total — from your logged values. Shifts with your milk, yoghurt and protein powder.",
+    time: "5 min + overnight",
+    ingredients: [
+      { qty: 90, unit: "g", item: "rolled oats" },
+      { qty: 20, unit: "g", item: "chia seeds" },
+      { qty: 13, unit: "g", item: "cacao powder" },
+      { fixed: "1 pinch", item: "salt" },
+      { qty: 210, unit: "ml", item: "fresh milk" },
+      { qty: 10, unit: "ml", item: "honey" },
+      { qty: 20, unit: "ml", item: "espresso" },
+      { qty: 250, unit: "g", item: "greek yoghurt, to top" },
+      { qty: 30, unit: "g", item: "vanilla protein powder, to top" },
+      { qty: 3, unit: "g", item: "cacao powder, for dusting" },
+    ],
+    steps: [
+      "In a container, stir together the oats, chia seeds, cacao powder and salt until evenly combined.",
+      "Pour in the milk, honey and espresso. Mix well so the cacao dissolves and everything is fully moistened.",
+      "Cover and refrigerate overnight, or at least 6 hours, so the oats and chia soften and thicken.",
+      "Whisk the Greek yoghurt with the vanilla protein powder until smooth and thick. Spread over the chilled oats.",
+      "Dust the top with cacao powder for that classic tiramisu look. Serve cold.",
+    ],
+    notes:
+      "Full batch is 2 servings (~1016 kcal, 70 g protein total). Half a batch — one serving — is roughly 510 kcal with ~35 g protein. The espresso and cacao give it the tiramisu flavour; adjust honey to taste. Use a thick Greek yoghurt for the best whipped topping.",
+  },
+  {
+    id: "chicken-congee",
+    meal: "Breakfast",
+    name: "Chicken & Century Egg Congee",
+    tagline: "Warm · one pot · gentle on the stomach",
+    temp: "warm",
+    macros: { kcal: 360, protein: 30, carbs: 45, fat: 6 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl, with about 80 g cooked chicken.",
+    time: "30 min (or overnight rice)",
+    ingredients: [
+      { qty: 50, unit: "g", item: "rice, rinsed" },
+      { qty: 600, unit: "ml", item: "chicken stock or water" },
+      { qty: 80, unit: "g", item: "cooked shredded chicken" },
+      { qty: 1, unit: "", item: "century egg, diced (optional)" },
+      { qty: 10, unit: "g", item: "ginger, julienned" },
+      { qty: 20, unit: "g", item: "spring onion, chopped" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { fixed: "to taste", item: "white pepper and soy sauce" },
+    ],
+    steps: [
+      "Simmer the rice, ginger and stock over low heat, stirring now and then, until broken down and creamy — about 30 minutes. Freezing the rinsed rice overnight first makes it collapse faster.",
+      "Stir in the shredded chicken and century egg to warm through.",
+      "Season with white pepper and soy.",
+      "Top with spring onion and a drizzle of sesame oil.",
+    ],
+    notes:
+      "Ginger makes this warming in TCM terms — keep it in. Add more stock for a looser congee. A raw egg stirred in at the end pushes the protein higher.",
+  },
+  {
+    id: "bubur-ayam",
+    meal: "Breakfast",
+    name: "Bubur Ayam",
+    tagline: "Warm · Malaysian chicken porridge",
+    temp: "warm",
+    macros: { kcal: 385, protein: 31, carbs: 46, fat: 8 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl, before fried-shallot topping.",
+    time: "30 min",
+    ingredients: [
+      { qty: 50, unit: "g", item: "rice, rinsed" },
+      { qty: 600, unit: "ml", item: "chicken stock" },
+      { qty: 80, unit: "g", item: "cooked shredded chicken" },
+      { qty: 10, unit: "g", item: "ginger, sliced" },
+      { qty: 20, unit: "g", item: "spring onion and coriander" },
+      { qty: 1, unit: "tbsp", item: "fried shallots" },
+      { qty: 1, unit: "tsp", item: "soy sauce" },
+      { fixed: "to taste", item: "white pepper" },
+    ],
+    steps: [
+      "Simmer the rice with the ginger in the stock until soft and porridge-like, about 30 minutes.",
+      "Stir in the shredded chicken to heat through and season with soy and white pepper.",
+      "Ladle into a bowl and top with spring onion, coriander and fried shallots.",
+      "Add sambal or a soft-boiled egg on the side if you like.",
+    ],
+    notes:
+      "Essentially Malaysian congee. Fried shallots add most of the fat — go light if you're watching it. Warming with the ginger in.",
+  },
+  {
+    id: "red-date-ginger-oats",
+    meal: "Breakfast",
+    name: "Red Date & Ginger Oatmeal",
+    tagline: "Warm · sweet · warming spices",
+    temp: "warm",
+    macros: { kcal: 340, protein: 26, carbs: 48, fat: 6 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl, with a scoop of protein stirred in.",
+    time: "12 min",
+    ingredients: [
+      { qty: 50, unit: "g", item: "rolled oats" },
+      { qty: 300, unit: "ml", item: "water or milk" },
+      { qty: 4, unit: "", item: "red dates (jujube), pitted and sliced" },
+      { qty: 8, unit: "g", item: "fresh ginger, grated" },
+      { qty: 20, unit: "g", item: "vanilla or plain protein powder" },
+      { qty: 5, unit: "g", item: "honey, optional" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Simmer the oats, red dates and ginger in the water or milk over medium-low heat until thick, about 8 minutes. The dates soften and sweeten the whole pot.",
+      "Take it off the heat and let it cool for a minute — add the protein powder off the heat so it doesn't go grainy. Stir until smooth.",
+      "Taste and add honey only if it needs it; the dates do a lot.",
+    ],
+    notes:
+      "Red dates and ginger are both warming staples in TCM. Serve warm, not hot, once the protein's in. A few goji berries on top fit the theme.",
+  },
+  {
+    id: "steamed-egg",
+    meal: "Breakfast",
+    name: "Silky Steamed Egg",
+    tagline: "Warm · high protein · very gentle",
+    temp: "warm",
+    macros: { kcal: 220, protein: 20, carbs: 4, fat: 13 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are for the egg custard alone; add rice separately.",
+    time: "15 min",
+    ingredients: [
+      { qty: 2, unit: "", item: "eggs" },
+      { qty: 160, unit: "ml", item: "warm stock or water (1.5x the egg volume)" },
+      { qty: 30, unit: "g", item: "minced chicken or prawn (optional)" },
+      { qty: 10, unit: "g", item: "spring onion, chopped" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { qty: 1, unit: "tsp", item: "light soy sauce" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Beat the eggs with the salt, then stir in the warm stock in a steady stream. Warm liquid, not cold — it sets smoother.",
+      "Strain the mixture into a shallow heatproof bowl to catch bubbles. Skim off any foam on top.",
+      "Cover with foil and steam over low heat 10–12 minutes until just set — it should wobble, not liquid. Low heat is what keeps it silky rather than pocked.",
+      "Finish with soy, sesame oil and spring onion. Add cooked mince before steaming if using.",
+    ],
+    notes:
+      "The custard-to-liquid ratio is the whole trick — 1.5x liquid to beaten egg. Warm and soothing; pairs with rice or congee for carbs.",
+  },
+  {
+    id: "lean-nasi-lemak",
+    meal: "Breakfast",
+    name: "Lean Nasi Lemak",
+    tagline: "Warm · Malaysian · protein-forward",
+    temp: "warm",
+    macros: { kcal: 480, protein: 32, carbs: 52, fat: 16 },
+    baseServings: 1,
+    servingNoun: "plates",
+    yieldNote: "Macros are per plate — lighter on coconut rice, heavier on protein than the hawker version.",
+    time: "25 min (rice ahead)",
+    ingredients: [
+      { qty: 120, unit: "g", item: "cooked rice, part-cooked with a splash of coconut milk" },
+      { qty: 100, unit: "g", item: "grilled or poached chicken" },
+      { qty: 1, unit: "", item: "egg, hard or soft boiled" },
+      { qty: 30, unit: "g", item: "cucumber slices" },
+      { qty: 30, unit: "g", item: "sambal" },
+      { qty: 10, unit: "g", item: "roasted peanuts" },
+      { qty: 10, unit: "g", item: "ikan bilis (anchovies), toasted" },
+    ],
+    steps: [
+      "Warm the rice through — stir a spoon of coconut milk into plain rice rather than cooking it fully in coconut, to keep the fat down.",
+      "Warm the sambal in a small pan; it should be hot, not fridge-cold, for a warming meal.",
+      "Plate the rice with the chicken, egg, cucumber, peanuts and ikan bilis.",
+      "Spoon the warm sambal over. Eat while hot.",
+    ],
+    notes:
+      "The traditional version is fat-heavy and often eaten room temperature — this keeps the flavour but leans it out and serves it warm. Sambal's chilli is warming; the cucumber is the only cooling element, so keep it minimal on a cold morning.",
+  },
+  {
+    id: "miso-egg-rice",
+    meal: "Breakfast",
+    name: "Miso Soup with Egg & Rice",
+    tagline: "Warm · Japanese · 10 minutes",
+    temp: "warm",
+    macros: { kcal: 350, protein: 22, carbs: 44, fat: 9 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, soup plus a small bowl of rice.",
+    time: "10 min",
+    ingredients: [
+      { qty: 300, unit: "ml", item: "dashi or water" },
+      { qty: 15, unit: "g", item: "miso paste (1 tbsp)" },
+      { qty: 1, unit: "", item: "egg" },
+      { qty: 50, unit: "g", item: "silken tofu, cubed" },
+      { qty: 100, unit: "g", item: "cooked rice" },
+      { qty: 10, unit: "g", item: "spring onion and wakame" },
+    ],
+    steps: [
+      "Heat the dashi to a gentle simmer — don't boil once the miso's in or it turns harsh.",
+      "Slide in the tofu and warm through. Crack the egg into the simmering broth to poach, or beat and stream it in for ribbons.",
+      "Take off the heat and whisk in the miso paste until dissolved.",
+      "Pour over the rice, or serve the rice alongside. Top with spring onion and wakame.",
+    ],
+    notes:
+      "Miso and warm broth are gentle and warming. Boiling miso kills the flavour and the probiotics, so always add it off the boil.",
+  },
+  {
+    id: "tamagoyaki-rice",
+    meal: "Breakfast",
+    name: "Tamagoyaki with Rice",
+    tagline: "Warm · rolled Japanese omelette",
+    temp: "warm",
+    macros: { kcal: 400, protein: 24, carbs: 46, fat: 13 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, omelette plus a small bowl of rice.",
+    time: "12 min",
+    ingredients: [
+      { qty: 3, unit: "", item: "eggs" },
+      { qty: 1, unit: "tsp", item: "soy sauce" },
+      { qty: 1, unit: "tsp", item: "mirin" },
+      { qty: 0.5, unit: "tsp", item: "sugar" },
+      { qty: 1, unit: "tsp", item: "oil, for the pan" },
+      { qty: 100, unit: "g", item: "cooked rice, warm" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Beat the eggs with the soy, mirin, sugar and salt until fully combined.",
+      "Heat a lightly oiled pan over medium-low. Pour a thin layer of egg, and as it sets, roll it to one end of the pan.",
+      "Oil the empty pan, pour another thin layer letting it run under the roll, set, and roll back over. Repeat until the egg's used up.",
+      "Rest the roll a minute, then slice. Serve with the warm rice.",
+    ],
+    notes:
+      "The rolling takes a couple of tries — a rectangular pan helps but any pan works. Warm, mild and high protein. Skip the sugar for a savoury version.",
+  },
+  {
+    id: "soy-milk-egg",
+    meal: "Breakfast",
+    name: "Hot Soy Milk with Egg",
+    tagline: "Warm · quick · Chinese classic",
+    temp: "warm",
+    macros: { kcal: 300, protein: 23, carbs: 28, fat: 11 },
+    baseServings: 1,
+    servingNoun: "servings",
+    yieldNote: "Macros are per serving, soy milk plus egg and a small side.",
+    time: "8 min",
+    ingredients: [
+      { qty: 300, unit: "ml", item: "unsweetened soy milk" },
+      { qty: 2, unit: "", item: "eggs, soft or hard boiled" },
+      { qty: 30, unit: "g", item: "wholemeal bread or half a youtiao" },
+      { qty: 5, unit: "g", item: "honey or sugar, optional" },
+    ],
+    steps: [
+      "Heat the soy milk gently until steaming — don't let it boil over.",
+      "Soft-boil the eggs while it heats, about 7 minutes off the boil.",
+      "Sweeten the soy milk lightly if you like, or keep it savoury with a dash of soy.",
+      "Serve hot with the eggs and bread to dip.",
+    ],
+    notes:
+      "Hot soy milk is a warming, protein-rich base. Fresh unsweetened soy milk is best; add your own sweetness so it's not sugar-loaded. Eggs carry most of the protein.",
+  },
+  {
+    id: "microwave-savoury-oats",
+    meal: "Breakfast",
+    name: "Microwave Savoury Oats",
+    tagline: "Warm · congee texture · no pot",
+    temp: "warm",
+    quick: true,
+    macros: { kcal: 300, protein: 18, carbs: 38, fat: 9 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl, with one egg stirred through.",
+    time: "3 min",
+    ingredients: [
+      { qty: 40, unit: "g", item: "rolled oats" },
+      { qty: 200, unit: "ml", item: "chicken or vegetable stock" },
+      { qty: 1, unit: "", item: "egg" },
+      { qty: 10, unit: "g", item: "spring onion, chopped" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { fixed: "to taste", item: "white pepper and soy sauce" },
+    ],
+    steps: [
+      "Stir the oats and stock in a large microwave-safe bowl — use a big bowl, it bubbles up.",
+      "Microwave 90 seconds, stir, then 60 more until thick and creamy.",
+      "Beat the egg and stir it into the hot oats straight away so it cooks in the residual heat, or microwave another 30 seconds for a firmer set.",
+      "Season with white pepper and soy, top with spring onion and sesame oil.",
+    ],
+    notes:
+      "Stock not water is what makes it taste like congee. Ginger or chilli oil adds warmth. A handful of leftover shredded chicken bumps the protein.",
+  },
+  {
+    id: "egg-drop-soup-rice",
+    meal: "Breakfast",
+    name: "Egg Drop Soup with Rice",
+    tagline: "Warm · silky · 7 minutes",
+    temp: "warm",
+    quick: true,
+    macros: { kcal: 320, protein: 20, carbs: 40, fat: 8 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl, soup over a small bowl of rice.",
+    time: "7 min",
+    ingredients: [
+      { qty: 350, unit: "ml", item: "chicken stock" },
+      { qty: 2, unit: "", item: "eggs, beaten" },
+      { qty: 100, unit: "g", item: "cooked rice" },
+      { qty: 8, unit: "g", item: "ginger, julienned" },
+      { qty: 10, unit: "g", item: "spring onion, chopped" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { fixed: "to taste", item: "white pepper and soy sauce" },
+    ],
+    steps: [
+      "Bring the stock and ginger to a gentle simmer.",
+      "Stir the broth in one direction to get it moving, then pour the beaten egg in a thin stream so it sets into ribbons. Stop stirring for a few seconds to let them form.",
+      "Season with white pepper and soy.",
+      "Pour over the rice and finish with spring onion and sesame oil.",
+    ],
+    notes:
+      "The stream-and-swirl is the whole technique — pour slowly for fine ribbons. Ginger keeps it warming. Add corn or tofu for bulk.",
+  },
+  {
+    id: "warm-rice-egg-bowl",
+    meal: "Breakfast",
+    name: "Warm Rice & Soft Egg Bowl",
+    tagline: "Warm · assembly job · uses leftover rice",
+    temp: "warm",
+    quick: true,
+    macros: { kcal: 360, protein: 17, carbs: 48, fat: 11 },
+    baseServings: 1,
+    servingNoun: "bowls",
+    yieldNote: "Macros are per bowl with one egg; add another for +6 g protein.",
+    time: "5 min",
+    ingredients: [
+      { qty: 150, unit: "g", item: "cooked rice, warm" },
+      { qty: 1, unit: "", item: "egg" },
+      { qty: 1, unit: "tsp", item: "soy sauce" },
+      { qty: 1, unit: "tsp", item: "sesame oil" },
+      { qty: 5, unit: "g", item: "furikake or toasted sesame" },
+      { qty: 10, unit: "g", item: "spring onion or nori, optional" },
+    ],
+    steps: [
+      "Reheat the rice with a splash of water, covered, until steaming — about 1 minute in the microwave.",
+      "Soft-fry or soft-boil the egg while the rice warms.",
+      "Top the rice with the egg, soy, sesame oil and furikake.",
+      "Break the yolk through and mix. Add nori or spring onion if you have it.",
+    ],
+    notes:
+      "The Japanese TKG idea but with a cooked egg, since raw isn't ideal on a cold-body morning. A spoon of leftover protein turns it into a full meal.",
+  },
+  {
+    id: "ginger-mug-oats",
+    meal: "Breakfast",
+    name: "Ginger Protein Mug Oats",
+    tagline: "Warm · sweet · one mug",
+    temp: "warm",
+    quick: true,
+    macros: { kcal: 330, protein: 27, carbs: 40, fat: 6 },
+    baseServings: 1,
+    servingNoun: "mugs",
+    yieldNote: "Macros are per mug, with a scoop of protein stirred in off the heat.",
+    time: "3 min",
+    ingredients: [
+      { qty: 40, unit: "g", item: "rolled oats" },
+      { qty: 200, unit: "ml", item: "milk of choice" },
+      { qty: 6, unit: "g", item: "fresh ginger, grated" },
+      { qty: 20, unit: "g", item: "vanilla protein powder" },
+      { qty: 5, unit: "g", item: "honey, optional" },
+      { qty: 0.5, unit: "tsp", item: "cinnamon" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Stir the oats, milk, ginger, cinnamon and salt in a large mug. Use a big mug — it rises.",
+      "Microwave 90 seconds, stir, then 30–60 more until thick.",
+      "Let it cool for a minute, then stir in the protein powder off the heat so it stays smooth. Add honey if needed.",
+    ],
+    notes:
+      "Ginger and cinnamon make it warming. Adding the protein off the heat is the difference between creamy and grainy.",
+  },
+  {
+    id: "baked-choc-pb-oatmeal",
+    meal: "Breakfast",
+    name: "Baked Chocolate PB Oatmeal",
+    tagline: "Warm · baked · molten peanut butter centre",
+    temp: "warm",
+    macros: { kcal: 430, protein: 32, carbs: 48, fat: 14 },
+    baseServings: 1,
+    servingNoun: "ramekins",
+    yieldNote: "Macros are per ramekin, roughly — shifts with your protein powder and how much peanut butter.",
+    time: "25 min",
+    credit: {
+      creator: "@tracesoats",
+      url: "https://www.instagram.com/reel/Da0hnCKhj-B/?igsh=MW50MGNhdzRhMnkwdQ==",
+    },
+    ingredients: [
+      { qty: 50, unit: "g", item: "oats (1/2 cup)" },
+      { qty: 140, unit: "g", item: "milk (1/2 cup + 2 tbsp)" },
+      { qty: 5, unit: "g", item: "chia seeds (1/2 tbsp)" },
+      { qty: 5, unit: "g", item: "cocoa powder (1 tbsp)" },
+      { qty: 7, unit: "g", item: "maple syrup (1/2 tbsp)" },
+      { qty: 0.25, unit: "tsp", item: "vanilla extract" },
+      { qty: 0.25, unit: "tsp", item: "baking powder" },
+      { qty: 31, unit: "g", item: "protein powder (1 scoop)" },
+      { qty: 0.5, unit: "", item: "banana" },
+      { qty: 1.5, unit: "tbsp", item: "peanut butter (for the centre)" },
+      { qty: 10, unit: "g", item: "chocolate chips, to top" },
+      { fixed: "1 pinch", item: "salt" },
+    ],
+    steps: [
+      "Preheat the oven to 350°F (175°C).",
+      "Add the oats, milk, chia seeds, cocoa powder, maple syrup, vanilla, baking powder, salt, protein powder and banana to a blender. Blend until smooth, about 30 seconds.",
+      "Pour half the batter into an oven-safe ramekin or baking dish.",
+      "Add the peanut butter to the centre, then cover with the remaining batter. Add chocolate chips on top if you want.",
+      "Bake for 15–20 minutes.",
+    ],
+    notes:
+      "The peanut butter stays molten in the centre — that's the point. Adding the protein powder to the blend before baking works here since it's cooked, unlike the stovetop oats. Let it cool a couple of minutes so the centre doesn't scald.",
+  },
+  {
+    id: "steamed-egg-minced-meat",
+    meal: "Dishes",
+    name: "Steamed Egg with Minced Meat",
+    tagline: "Steamed · silky · family recipe",
+    temp: "warm",
+    macros: { kcal: 180, protein: 16, carbs: 2, fat: 12 },
+    baseServings: 5,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving — depends on how much minced meat you use.",
+    time: "20 min",
+    ingredients: [
+      { qty: 400, unit: "g", item: "minced pork or chicken" },
+      { qty: 10, unit: "", item: "eggs" },
+      { qty: 10, unit: "tsp", item: "soy sauce (about 2 tsp per 2 eggs)" },
+      { fixed: "10 egg-shells", item: "water (2 shells per egg)" },
+      { qty: 20, unit: "g", item: "spring onion, chopped, to top" },
+      { qty: 1, unit: "tsp", item: "sesame oil, to finish" },
+      { fixed: "to taste", item: "white pepper" },
+    ],
+    steps: [
+      "Put the minced meat in a heatproof plate or shallow dish and add the soy sauce — roughly 2–3 tsp for every 2 eggs' worth.",
+      "Crack in the eggs. Using a cracked egg shell as a scoop, add 2 shells of water per egg (so 2 eggs = 4 shells). This ratio is what keeps it silky.",
+      "Mix everything together well and season with white pepper.",
+      "Steam for 15–20 minutes until just set — it should wobble, not stay liquid. Keep the heat gentle so it stays smooth rather than pocked.",
+      "Finish with spring onion and a drizzle of sesame oil.",
+    ],
+    notes:
+      "Mild as you like it — start with less soy and adjust. Steaming over low heat with the water ratio right is the whole trick to a silky, custardy set. The egg-shell measure scales naturally: however many eggs, twice that in shells of water.",
+  },
+  {
+    id: "oyster-sauce-chicken",
+    meal: "Dishes",
+    name: "Fry Oyster Sauce Chicken",
+    tagline: "Stir-fried · saucy · family recipe",
+    temp: "warm",
+    macros: { kcal: 260, protein: 28, carbs: 6, fat: 13 },
+    baseServings: 5,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving.",
+    time: "30 min",
+    ingredients: [
+      { qty: 5, unit: "", item: "chicken legs, skin removed, chopped into ~6 pieces each" },
+      { qty: 25, unit: "g", item: "garlic, chopped" },
+      { qty: 5, unit: "tbsp", item: "oyster sauce" },
+      { qty: 3, unit: "tbsp", item: "light soy sauce" },
+      { qty: 2, unit: "tbsp", item: "dark soy sauce (black sauce)" },
+      { qty: 250, unit: "ml", item: "water, plus more as needed" },
+      { qty: 1, unit: "tbsp", item: "oil, for frying" },
+      { fixed: "to taste", item: "salt" },
+    ],
+    steps: [
+      "Fry the garlic first until fragrant, then add the chicken and fry until it colours.",
+      "Add a splash of water to stir-fry, then the soy sauce, dark (black) sauce and oyster sauce. Go easy — you can add more later.",
+      "Taste and add a little salt only if it needs it. Cover and let it simmer.",
+      "If the water dries up, add a little more and keep frying until the chicken is soft and cooked through.",
+      "Taste the chicken again and adjust before serving.",
+    ],
+    notes:
+      "Skinless keeps it leaner. Seasoning kept mild — start light on the soy and oyster sauce, then adjust at the end. Good over rice.",
+  },
+  {
+    id: "chicken-curry",
+    meal: "Dishes",
+    name: "Chicken Curry",
+    tagline: "Simmered · coconut milk · family recipe",
+    temp: "warm",
+    macros: { kcal: 340, protein: 27, carbs: 14, fat: 20 },
+    baseServings: 5,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving, with potatoes in.",
+    time: "40 min",
+    ingredients: [
+      { qty: 5, unit: "", item: "chicken legs, chopped" },
+      { qty: 1, unit: "packet", item: "chicken curry paste (small)" },
+      { qty: 3, unit: "strips", item: "lemongrass, bruised" },
+      { qty: 25, unit: "g", item: "garlic, chopped" },
+      { qty: 80, unit: "g", item: "shallots (small onions)" },
+      { qty: 200, unit: "ml", item: "coconut milk (e.g. Dutch Lady, 1 small packet)" },
+      { qty: 400, unit: "g", item: "potatoes, cut into chunks (optional)" },
+      { qty: 500, unit: "ml", item: "water, plus more as needed" },
+      { fixed: "to taste", item: "salt" },
+    ],
+    steps: [
+      "Fry the garlic, shallots and lemongrass until fragrant, then add the chicken and potatoes and fry together.",
+      "Add water and let it simmer. When the water runs low, add a little more and keep simmering until the chicken is cooked and soft.",
+      "Add the coconut milk at the end and warm through — don't boil hard once it's in.",
+      "Taste and add salt only if needed.",
+    ],
+    notes:
+      "Adding coconut milk at the end keeps it from splitting. Potatoes are optional but soak up the curry well. Use a mild curry paste and go light for a gentler heat.",
+  },
+  {
+    id: "coconut-kampung-chicken-soup",
+    meal: "Dishes",
+    name: "Coconut & Kampung Chicken Soup",
+    tagline: "Slow cooker · nourishing · family recipe",
+    temp: "warm",
+    macros: { kcal: 220, protein: 22, carbs: 8, fat: 11 },
+    baseServings: 5,
+    servingNoun: "bowls",
+    yieldNote: "Rough estimate per bowl — depends how much soup you make.",
+    time: "2-3 hrs (slow cooker)",
+    ingredients: [
+      { qty: 1, unit: "", item: "kampung chicken, chopped" },
+      { qty: 2, unit: "packets", item: "green coconut water + flesh (2-3 packets to taste)" },
+      { qty: 15, unit: "g", item: "wolfberries (goji), a handful" },
+      { qty: 8, unit: "", item: "red dates (jujube)" },
+      { fixed: "to taste", item: "salt, if needed" },
+    ],
+    steps: [
+      "Put in all the coconut water and flesh, and the chicken.",
+      "Add the wolfberries and red dates.",
+      "Turn the slow cooker to high; after about two hours, if the taste is out (developed), turn it to low.",
+      "Taste — if it tastes good you won't need to add salt.",
+    ],
+    notes:
+      "Wolfberries and red dates make this warming and nourishing in TCM terms — a good cold-body dish. The coconut and dates carry the flavour, so it usually needs little or no salt.",
+  },
+  {
+    id: "mixed-veg-chicken-rice",
+    meal: "Dishes",
+    name: "Mixed Vegetable Chicken Rice",
+    tagline: "One pot · rice cooker · family recipe",
+    temp: "warm",
+    macros: { kcal: 480, protein: 26, carbs: 58, fat: 15 },
+    baseServings: 5,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving, rice included.",
+    time: "40 min",
+    ingredients: [
+      { qty: 500, unit: "g", item: "chicken, cut into small pieces (bone-in ok)" },
+      { qty: 2, unit: "", item: "Chinese sausages (lap cheong), sliced round or oval" },
+      { qty: 400, unit: "g", item: "rice, rinsed" },
+      { qty: 25, unit: "g", item: "garlic, chopped" },
+      { qty: 30, unit: "g", item: "spring onions, chopped, to top" },
+      { qty: 1, unit: "tbsp", item: "oil, for frying" },
+      { fixed: "to taste", item: "salt" },
+    ],
+    steps: [
+      "Boil the Chinese sausages separately on a plate — nothing else needed.",
+      "Fry the garlic, then fry the chicken in a wok until about half cooked. Add salt to taste.",
+      "Put the rice on to cook together with the chicken. Check it's tasty enough, then start the rice cooking as normal.",
+      "Once the rice is cooked, add the Chinese sausages into the rice pot and stir through thoroughly.",
+      "Add the spring onion on top and stir it in.",
+    ],
+    notes:
+      "Boiling the sausage first renders some fat so it's not greasy. Seasoning kept mild — salt the chicken lightly and adjust. A full one-pot meal.",
+  },
+  {
+    id: "steamed-minced-pork",
+    meal: "Dishes",
+    name: "Steamed Minced Pork",
+    tagline: "Steamed · quick · family recipe",
+    temp: "warm",
+    macros: { kcal: 210, protein: 18, carbs: 2, fat: 14 },
+    baseServings: 5,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving — depends on how much mince you use.",
+    time: "20 min",
+    ingredients: [
+      { qty: 500, unit: "g", item: "minced pork" },
+      { qty: 2, unit: "", item: "eggs" },
+      { fixed: "egg-shells of water", item: "1 shell per egg (2 eggs = 2 shells)" },
+      { qty: 2, unit: "tsp", item: "soy sauce" },
+      { fixed: "to taste", item: "white pepper and salt" },
+    ],
+    steps: [
+      "Put the minced pork in a heatproof plate.",
+      "Crack in the eggs. Using a cracked shell as a measure, add 1 shell of water per egg (2 eggs = 2 shells of water).",
+      "Season with a little soy, white pepper and salt, and mix through.",
+      "Steam for about 15 minutes until set.",
+    ],
+    notes:
+      "Note this uses 1 shell of water per egg, versus 2 shells in the steamed-egg-with-mince version — this one is meatier and firmer. Mild seasoning; adjust the soy to taste.",
+  },
+  {
+    id: "claypot-style-chicken-sausage-rice",
+    meal: "Dishes",
+    name: "Rice Cooker Chicken & Sausage Rice",
+    tagline: "One pot · claypot-style · with dipping sauce",
+    temp: "warm",
+    macros: { kcal: 520, protein: 28, carbs: 62, fat: 17 },
+    baseServings: 4,
+    servingNoun: "servings",
+    yieldNote: "Rough estimate per serving, based on 3 cups rice. Marinade and sauce quantities are as written, not per-serving.",
+    time: "45 min (+ 4 hr soak, 30 min marinade)",
+    credit: {
+      creator: "the original video",
+      url: "https://www.youtube.com/watch?v=n7NSqfSHWy4",
+    },
+    ingredients: [
+      { qty: 3, unit: "cups", item: "basmati rice" },
+      { qty: 4, unit: "", item: "dried shiitake mushrooms 冬菇" },
+      { qty: 450, unit: "g", item: "chicken, about half a chicken 鮮雞" },
+      { qty: 1, unit: "", item: "Chinese pork sausage 臘腸" },
+      { fixed: "— Marinade —", item: "" },
+      { qty: 2, unit: "tbsp", item: "light soy sauce 生抽" },
+      { qty: 1, unit: "tbsp", item: "dark soy sauce 老抽" },
+      { qty: 1, unit: "tbsp", item: "Shaoxing wine 紹興酒" },
+      { qty: 0.5, unit: "tsp", item: "sugar 砂糖" },
+      { fixed: "1 pinch", item: "salt 海鹽" },
+      { fixed: "— Sauce —", item: "" },
+      { qty: 1, unit: "tbsp", item: "fresh coriander, chopped 芫茜" },
+      { qty: 1, unit: "tsp", item: "bird's eye chilli, chopped 指天椒" },
+      { qty: 2, unit: "tbsp", item: "light soy sauce 生抽" },
+      { qty: 0.5, unit: "tbsp", item: "dark soy sauce 老抽" },
+      { qty: 0.5, unit: "tsp", item: "sugar 砂糖" },
+    ],
+    steps: [
+      "Steep the dried shiitake in hot water like a tea and leave at room temperature for about 4 hours. Keep the soaking liquid.",
+      "Marinate the chicken with the marinade ingredients for at least 30 minutes, or overnight to save time the next day.",
+      "Wash the rice (in a separate bowl, not the cooker's pot), then put it in the inner pot. Pour in the mushroom soaking liquid, avoiding the grit at the bottom. Top up with filtered water to just under the 3-cup line, then start the cooker.",
+      "Slice the Chinese sausages and the rehydrated mushrooms.",
+      "Arrange the marinated chicken skin-side up on a plate roughly the size of the inner pot.",
+      "After the rice has cooked about 10 minutes, open the lid and lay the mushrooms over the rice. Slide the chicken on, then add the sausages. Close and let the cooker finish its program.",
+      "When the program ends, keep the lid closed another 10 minutes to rest.",
+      "Mix the sauce ingredients together in a small dish.",
+      "Before eating, mix the rice with the cooked chicken, sausage and mushrooms, and serve with the sauce.",
+    ],
+    notes:
+      "The mushroom soaking water is what flavours the rice — use it in place of some of the cooking water, minus the grit. The sauce is a punchy soy-coriander-chilli dip; skip the chilli to keep it mild. Marinating overnight makes it a fast weeknight cook.",
+  },
+];
+
+const ink = "#1c1917";
+const cocoa = "#4b2e20";
+const cream = "#f7f3ec";
+const clay = "#c2703d";
+const line = "#e2d9cb";
+const card = "#fffdfa";
+
+const FRACTIONS = [
+  [0.125, "⅛"],
+  [0.25, "¼"],
+  [0.333, "⅓"],
+  [0.5, "½"],
+  [0.667, "⅔"],
+  [0.75, "¾"],
+];
+
+// Grams and millilitres read better as whole numbers; spoons and counts read
+// better as fractions.
+function sourceName(url) {
+  if (/youtube\.com|youtu\.be/i.test(url)) return "YouTube";
+  if (/instagram\.com/i.test(url)) return "Instagram";
+  if (/tiktok\.com/i.test(url)) return "TikTok";
+  return "the web";
+}
+
+function formatQty(value, unit) {
+  if (unit === "g" || unit === "ml") {
+    return value >= 10 ? String(Math.round(value)) : String(Math.round(value * 10) / 10);
+  }
+  const whole = Math.floor(value);
+  const rest = value - whole;
+  const match = FRACTIONS.find(([f]) => Math.abs(rest - f) < 0.02);
+  if (match) return whole > 0 ? `${whole}${match[1]}` : match[1];
+  const rounded = Math.round(value * 100) / 100;
+  return String(rounded);
+}
+
+function Macro({ label, value, unit }) {
+  return (
+    <div className="flex-1 py-3 text-center">
+      <div className="text-lg font-semibold tabular-nums" style={{ color: ink }}>
+        {value}
+        <span className="text-xs font-normal opacity-60">{unit}</span>
+      </div>
+      <div className="mt-0.5 text-[10px] uppercase tracking-[0.14em] opacity-50">
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function Stepper({ value, noun, onChange }) {
+  const btn =
+    "flex h-9 w-9 items-center justify-center rounded-full border text-lg leading-none transition disabled:opacity-25 hover:bg-black/[0.04] focus:outline-none focus-visible:ring-2";
+  return (
+    <div
+      className="flex items-center justify-between rounded-lg border px-3 py-2"
+      style={{ borderColor: line, background: card }}
+    >
+      <div>
+        <div className="text-[10px] uppercase tracking-[0.14em] opacity-50" style={{ color: ink }}>
+          Makes
+        </div>
+        <div className="text-sm font-semibold tabular-nums" style={{ color: cocoa }}>
+          {value} {noun}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onChange(value - 1)}
+          disabled={value <= 1}
+          aria-label="Fewer servings"
+          className={btn}
+          style={{ borderColor: line, color: cocoa }}
+        >
+          −
+        </button>
+        <button
+          onClick={() => onChange(value + 1)}
+          disabled={value >= 24}
+          aria-label="More servings"
+          className={btn}
+          style={{ borderColor: line, color: cocoa }}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function VariantToggle({ label, variants, activeId, onChange }) {
+  return (
+    <div className="mt-6">
+      <div
+        className="mb-2 text-[10px] uppercase tracking-[0.14em] opacity-50"
+        style={{ color: ink }}
+      >
+        {label}
+      </div>
+      <div
+        className="flex gap-1 rounded-lg border p-1"
+        style={{ borderColor: line, background: card }}
+      >
+        {variants.map((v) => {
+          const active = v.id === activeId;
+          return (
+            <button
+              key={v.id}
+              onClick={() => onChange(v.id)}
+              aria-pressed={active}
+              className="flex-1 rounded-md px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2"
+              style={{
+                background: active ? cocoa : "transparent",
+                color: active ? cream : ink,
+                opacity: active ? 1 : 0.55,
+              }}
+            >
+              {v.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Detail({ recipe, onBack }) {
+  const [servings, setServings] = useState(recipe.baseServings);
+  const [variantId, setVariantId] = useState(recipe.variants?.[0].id ?? null);
+  const [done, setDone] = useState(() => new Set());
+
+  // A recipe either carries its own fields or delegates them to the active variant.
+  const active = recipe.variants?.find((v) => v.id === variantId);
+  const view = active ?? recipe;
+
+  const scale = servings / recipe.baseServings;
+  const scaled = view.ingredients.map((ing) =>
+    ing.fixed
+      ? { amt: ing.fixed, item: ing.item }
+      : {
+          amt: `${formatQty(ing.qty * scale, ing.unit)}${ing.unit ? " " + ing.unit : ""}`,
+          item: ing.item,
+        }
+  );
+
+  const toggle = (i) =>
+    setDone((prev) => {
+      const next = new Set(prev);
+      next.has(i) ? next.delete(i) : next.add(i);
+      return next;
+    });
+
+  return (
+    <div className="min-h-screen" style={{ background: cream }}>
+      <div className="mx-auto max-w-xl px-5 pb-16 pt-6">
+        <button
+          onClick={onBack}
+          className="mb-6 rounded text-xs uppercase tracking-[0.16em] opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2"
+          style={{ color: ink }}
+        >
+          ← All recipes
+        </button>
+
+        <div
+          className="mb-2 inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]"
+          style={{ background: "#efe6d8", color: clay }}
+        >
+          {recipe.meal}
+        </div>
+        <div
+          className="mb-2 ml-2 inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]"
+          style={{
+            background: (recipe.temp ?? "cold") === "warm" ? "#f0e0d3" : "#e4e9ee",
+            color: (recipe.temp ?? "cold") === "warm" ? "#a9541f" : "#4a6172",
+          }}
+        >
+          {(recipe.temp ?? "cold") === "warm" ? "Warm" : "Cold"}
+        </div>
+        <h1
+          className="text-3xl font-semibold leading-tight"
+          style={{ color: cocoa, fontFamily: "Georgia, serif" }}
+        >
+          {recipe.name}
+        </h1>
+        <p className="mt-2 text-sm opacity-60" style={{ color: ink }}>
+          {recipe.tagline} · {recipe.time}
+        </p>
+        {recipe.credit && (
+          <a
+            href={recipe.credit.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition hover:opacity-80 focus:outline-none focus-visible:ring-2"
+            style={{ background: "#efe6d8", color: cocoa }}
+          >
+            <span aria-hidden="true">▶</span>
+            Recipe by {recipe.credit.creator} · watch on {sourceName(recipe.credit.url)}
+          </a>
+        )}
+
+        {recipe.variants && (
+          <VariantToggle
+            label={recipe.variantLabel}
+            variants={recipe.variants}
+            activeId={variantId}
+            onChange={(id) => {
+              setVariantId(id);
+              setDone(new Set());
+            }}
+          />
+        )}
+
+        <div
+          className="mt-6 flex divide-x rounded-lg border"
+          style={{ borderColor: line, background: card }}
+        >
+          <Macro label="kcal" value={view.macros.kcal} unit="" />
+          <Macro label="protein" value={view.macros.protein} unit="g" />
+          <Macro label="carbs" value={view.macros.carbs} unit="g" />
+          <Macro label="fat" value={view.macros.fat} unit="g" />
+        </div>
+        <p className="mt-2 text-xs opacity-50" style={{ color: ink }}>
+          {view.yieldNote} Macros stay the same per serving as you scale.
+        </p>
+
+        <div className="mt-9 mb-3 flex items-baseline gap-3">
+          <h2
+            className="text-xs font-semibold uppercase tracking-[0.18em]"
+            style={{ color: clay }}
+          >
+            Ingredients
+          </h2>
+          {scale !== 1 && (
+            <span className="text-xs tabular-nums opacity-45" style={{ color: ink }}>
+              scaled ×{Math.round(scale * 100) / 100}
+            </span>
+          )}
+        </div>
+
+        <div className="mb-4">
+          <Stepper value={servings} noun={recipe.servingNoun} onChange={setServings} />
+        </div>
+
+        <ul className="space-y-2">
+          {scaled.map((ing, i) => {
+            const isHeader = !ing.item && /^—.*—$/.test(ing.amt.trim());
+            if (isHeader) {
+              return (
+                <li
+                  key={i}
+                  className="pt-3 text-[11px] font-semibold uppercase tracking-[0.14em]"
+                  style={{ color: clay }}
+                >
+                  {ing.amt.replace(/—/g, "").trim()}
+                </li>
+              );
+            }
+            return (
+              <li key={i} className="flex gap-3 text-[15px]" style={{ color: ink }}>
+                <span
+                  className="w-20 shrink-0 text-right font-semibold tabular-nums"
+                  style={{ color: cocoa }}
+                >
+                  {ing.amt}
+                </span>
+                <span className="opacity-80">{ing.item}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <h2
+          className="mt-9 mb-3 text-xs font-semibold uppercase tracking-[0.18em]"
+          style={{ color: clay }}
+        >
+          Method
+        </h2>
+        <ol className="space-y-3">
+          {view.steps.map((step, i) => {
+            const isDone = done.has(i);
+            return (
+              <li key={i}>
+                <button
+                  onClick={() => toggle(i)}
+                  className="flex w-full gap-3 rounded-lg p-2 text-left transition hover:bg-black/[0.03] focus:outline-none focus-visible:ring-2"
+                >
+                  <span
+                    className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition"
+                    style={{
+                      background: isDone ? cocoa : "transparent",
+                      color: isDone ? cream : cocoa,
+                      border: `1px solid ${cocoa}`,
+                    }}
+                  >
+                    {isDone ? "✓" : i + 1}
+                  </span>
+                  <span
+                    className="text-[15px] leading-relaxed transition"
+                    style={{ color: ink, opacity: isDone ? 0.4 : 0.85 }}
+                  >
+                    {step}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div
+          className="mt-9 rounded-lg p-4 text-sm leading-relaxed"
+          style={{ background: "#efe6d8", color: cocoa }}
+        >
+          <span className="font-semibold">Swaps · </span>
+          {view.notes}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RecipeBook() {
+  const [openId, setOpenId] = useState(null);
+  const [category, setCategory] = useState(null);
+  const [tempFilter, setTempFilter] = useState("all");
+  const [quickOnly, setQuickOnly] = useState(false);
+  const open = recipes.find((r) => r.id === openId);
+
+  if (open) return <Detail recipe={open} onBack={() => setOpenId(null)} />;
+
+  const order = ["Breakfast", "Lunch", "Dinner", "Dishes", "Snack"];
+
+  // Home screen: pick a category first.
+  if (!category) {
+    const cats = order
+      .map((meal) => ({ meal, count: recipes.filter((r) => r.meal === meal).length }))
+      .filter((c) => c.count > 0);
+
+    const blurbs = {
+      Breakfast: "Oats, eggs, waffles, warm bowls",
+      Dishes: "Mains and family recipes",
+      Snack: "Bites and protein snacks",
+      Lunch: "Midday meals",
+      Dinner: "Evening meals",
+    };
+
+    return (
+      <div className="min-h-screen" style={{ background: cream }}>
+        <div className="mx-auto max-w-xl px-5 pb-16 pt-10">
+          <h1
+            className="text-4xl font-semibold leading-none"
+            style={{ color: cocoa, fontFamily: "Georgia, serif" }}
+          >
+            Recipes
+          </h1>
+          <p className="mt-2 text-sm opacity-55" style={{ color: ink }}>
+            What are you after? Pick a category.
+          </p>
+
+          <div className="mt-8 space-y-3">
+            {cats.map((c) => (
+              <button
+                key={c.meal}
+                onClick={() => {
+                  setCategory(c.meal);
+                  setTempFilter("all");
+                  setQuickOnly(false);
+                }}
+                className="flex w-full items-center justify-between rounded-xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus-visible:ring-2"
+                style={{ borderColor: line, background: card }}
+              >
+                <div>
+                  <div
+                    className="text-xl font-semibold"
+                    style={{ color: cocoa, fontFamily: "Georgia, serif" }}
+                  >
+                    {c.meal}
+                  </div>
+                  <div className="mt-1 text-xs opacity-55" style={{ color: ink }}>
+                    {blurbs[c.meal] ?? ""}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs tabular-nums opacity-40" style={{ color: ink }}>
+                    {c.count}
+                  </span>
+                  <span className="text-lg opacity-30" style={{ color: ink }}>
+                    →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const tempOf = (r) => r.temp ?? "cold";
+  const inCategory = recipes.filter((r) => r.meal === category);
+  const shown = inCategory
+    .filter((r) => tempFilter === "all" || tempOf(r) === tempFilter)
+    .filter((r) => !quickOnly || r.quick);
+
+  const groups = [{ meal: category, items: shown }].filter((g) => g.items.length > 0);
+
+  const filters = [
+    ["all", "All"],
+    ["warm", "Warm"],
+    ["cold", "Cold"],
+  ];
+
+  return (
+    <div className="min-h-screen" style={{ background: cream }}>
+      <div className="mx-auto max-w-xl px-5 pb-16 pt-10">
+        <button
+          onClick={() => setCategory(null)}
+          className="mb-5 rounded text-xs uppercase tracking-[0.16em] opacity-60 hover:opacity-100 focus:outline-none focus-visible:ring-2"
+          style={{ color: ink }}
+        >
+          ← Categories
+        </button>
+        <h1
+          className="text-4xl font-semibold leading-none"
+          style={{ color: cocoa, fontFamily: "Georgia, serif" }}
+        >
+          {category}
+        </h1>
+        <p className="mt-2 text-sm opacity-55" style={{ color: ink }}>
+          Tap one for ingredients and method.
+        </p>
+
+        <div
+          className="mt-5 flex gap-1 rounded-lg border p-1"
+          style={{ borderColor: line, background: card }}
+        >
+          {filters.map(([key, label]) => {
+            const active = tempFilter === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setTempFilter(key)}
+                aria-pressed={active}
+                className="flex-1 rounded-md px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2"
+                style={{
+                  background: active ? cocoa : "transparent",
+                  color: active ? cream : ink,
+                  opacity: active ? 1 : 0.55,
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <button
+            onClick={() => setQuickOnly((q) => !q)}
+            aria-pressed={quickOnly}
+            className="rounded-full border px-3 py-1.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2"
+            style={{
+              borderColor: quickOnly ? cocoa : line,
+              background: quickOnly ? cocoa : "transparent",
+              color: quickOnly ? cream : ink,
+              opacity: quickOnly ? 1 : 0.7,
+            }}
+          >
+            ⚡ Quick (under 10 min)
+          </button>
+          <span className="text-xs tabular-nums opacity-40" style={{ color: ink }}>
+            {shown.length} shown
+          </span>
+        </div>
+        {tempFilter === "warm" && (
+          <p className="mt-2 text-xs opacity-50" style={{ color: ink }}>
+            Warmer options for a colder-body morning — hot or served warm.
+          </p>
+        )}
+
+        {groups.length === 0 && (
+          <p className="mt-10 text-sm opacity-55" style={{ color: ink }}>
+            Nothing matches those filters. Try turning one off.
+          </p>
+        )}
+
+        {groups.map((group) => (
+          <section key={group.meal} className="mt-8">
+            <div className="mb-3 flex items-baseline gap-3">
+              <span className="text-xs tabular-nums opacity-40" style={{ color: ink }}>
+                {group.items.length} recipe{group.items.length === 1 ? "" : "s"}
+              </span>
+              <div className="h-px flex-1" style={{ background: line }} aria-hidden="true" />
+            </div>
+
+            <div className="space-y-3">
+              {group.items.map((r) => {
+                const m = r.macros ?? r.variants[0].macros;
+                return (
+                  <button
+                    key={r.id}
+                    onClick={() => setOpenId(r.id)}
+                  className="w-full rounded-xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus-visible:ring-2"
+                  style={{ borderColor: line, background: card }}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div
+                        className="text-lg font-semibold"
+                        style={{ color: cocoa, fontFamily: "Georgia, serif" }}
+                      >
+                        {r.name}
+                      </div>
+                      <div className="mt-1 text-xs opacity-55" style={{ color: ink }}>
+                        {r.quick && <span title="Quick">⚡ </span>}
+                        {r.tagline} · {r.time}
+                      </div>
+                    </div>
+                    <span
+                      className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]"
+                      style={{
+                        background: (r.temp ?? "cold") === "warm" ? "#f0e0d3" : "#e4e9ee",
+                        color: (r.temp ?? "cold") === "warm" ? "#a9541f" : "#4a6172",
+                      }}
+                    >
+                      {(r.temp ?? "cold") === "warm" ? "Warm" : "Cold"}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex gap-4 text-xs tabular-nums" style={{ color: clay }}>
+                    <span>{m.kcal} kcal</span>
+                    <span>{m.protein}g P</span>
+                    <span>{m.carbs}g C</span>
+                    <span>{m.fat}g F</span>
+                  </div>
+                  {r.variants && (
+                    <div className="mt-2 text-[11px] opacity-45" style={{ color: ink }}>
+                      {r.variants.map((v) => v.name).join(" or ")}
+                    </div>
+                  )}
+                  {r.credit && (
+                    <div className="mt-2 text-[11px] opacity-45" style={{ color: ink }}>
+                      via {r.credit.creator}
+                    </div>
+                  )}
+                </button>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
+const rootEl = document.getElementById("root");
+ReactDOM.createRoot(rootEl).render(<RecipeBook />);
+</script>
+</body>
+</html>
